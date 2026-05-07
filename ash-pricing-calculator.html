@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ash — Proposal Pricing Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #C8432A;
+    --red-light: #f5ede9;
+    --dark: #1A1A1A;
+    --mid: #555;
+    --light: #999;
+    --rule: #E8E3DC;
+    --cream: #FAF8F5;
+    --white: #ffffff;
+    --green: #2A7A4A;
+    --green-bg: #EAF5EE;
+    --amber: #8A5C00;
+    --amber-bg: #FEF7E6;
+    --orange: #A84000;
+    --orange-bg: #FEF0E6;
+    --danger: #9B1C1C;
+    --danger-bg: #FEE9E9;
+  }
+
+  html { font-size: 15px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .wordmark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--dark);
+    letter-spacing: 0.01em;
+  }
+
+  .wordmark span {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 400;
+    color: var(--light);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .header-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tab {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 6px 14px;
+    border-radius: 100px;
+    border: 1px solid var(--rule);
+    background: var(--white);
+    color: var(--mid);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: 0.01em;
+  }
+
+  .tab:hover { border-color: var(--red); color: var(--red); }
+
+  .tab.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: var(--white);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-label {
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--light);
+    margin-bottom: 1rem;
+  }
+
+  .input-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .input-row label {
+    font-size: 0.8rem;
+    color: var(--mid);
+    min-width: 170px;
+    flex-shrink: 0;
+  }
+
+  .input-row input[type=range] {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 3px;
+    background: var(--rule);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .input-row input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--red);
+    cursor: pointer;
+    border: 2px solid var(--white);
+    box-shadow: 0 0 0 1px var(--red);
+  }
+
+  .input-row input[type=range]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--red);
+    cursor: pointer;
+    border: 2px solid var(--white);
+    box-shadow: 0 0 0 1px var(--red);
+  }
+
+  .val {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--dark);
+    min-width: 70px;
+    text-align: right;
+  }
+
+  .complexity-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 1rem;
+  }
+
+  .c-opt {
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+    background: var(--white);
+  }
+
+  .c-opt:hover { border-color: var(--red); }
+
+  .c-opt.active {
+    border-color: var(--red);
+    background: var(--red-light);
+  }
+
+  .c-opt-name {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--dark);
+    margin-bottom: 2px;
+  }
+
+  .c-opt-sub {
+    font-size: 0.7rem;
+    color: var(--light);
+    line-height: 1.3;
+  }
+
+  .rule { border: none; border-top: 1px solid var(--rule); margin: 1.25rem 0; }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+
+  .metric {
+    background: var(--cream);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+
+  .metric-label {
+    font-size: 0.68rem;
+    color: var(--light);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 4px;
+  }
+
+  .metric-value {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--dark);
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  .metric-sub {
+    font-size: 0.7rem;
+    color: var(--light);
+  }
+
+  .verdict {
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    font-weight: 500;
+  }
+
+  .verdict.strong { background: var(--green-bg); color: var(--green); }
+  .verdict.thin { background: var(--amber-bg); color: var(--amber); }
+  .verdict.tight { background: var(--orange-bg); color: var(--orange); }
+  .verdict.bad { background: var(--danger-bg); color: var(--danger); }
+
+  .range-hint {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: var(--light);
+    margin-top: -8px;
+    margin-bottom: 12px;
+  }
+
+  .tier-note {
+    font-size: 0.75rem;
+    color: var(--light);
+    font-style: italic;
+    margin-top: 0.75rem;
+  }
+
+  @media (max-width: 500px) {
+    .results-grid { grid-template-columns: 1fr; }
+    .complexity-grid { grid-template-columns: 1fr; }
+    .input-row label { min-width: 130px; font-size: 0.75rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="wordmark">
+    Ash Marketing Collective
+    <span>Internal Pricing Tool</span>
+  </div>
+  <div class="header-dot"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('t1', this)">Before We Build</button>
+  <button class="tab" onclick="switchTab('t2', this)">Built to Launch</button>
+  <button class="tab" onclick="switchTab('t3', this)">Your Growth Partner</button>
+  <button class="tab" onclick="switchTab('t4', this)">Build Your Own</button>
+</div>
+
+<!-- TIER 1 -->
+<div id="t1" class="panel active">
+  <div class="card">
+    <p class="section-label">Estimate hours</p>
+    <div class="input-row">
+      <label>Sammi strategy hours</label>
+      <input type="range" min="5" max="25" step="1" value="15" oninput="calcT1()" id="t1-sh">
+      <span class="val" id="t1-sh-v">15 hrs</span>
+    </div>
+    <div class="input-row">
+      <label>Sadith execution hours</label>
+      <input type="range" min="2" max="15" step="1" value="8" oninput="calcT1()" id="t1-eh">
+      <span class="val" id="t1-eh-v">8 hrs</span>
+    </div>
+    <hr class="rule">
+    <p class="section-label">Proposed fee</p>
+    <div class="input-row">
+      <label>Quote to client</label>
+      <input type="range" min="3000" max="5500" step="250" value="3500" oninput="calcT1()" id="t1-fee">
+      <span class="val" id="t1-fee-v">$3,500</span>
+    </div>
+    <div class="range-hint"><span>Floor $3,000</span><span>Ceiling $5,500</span></div>
+  </div>
+  <div class="results-grid" id="t1-results"></div>
+  <div id="t1-verdict" class="verdict"></div>
+  <p class="tier-note">Internal rates: $165/hr Sammi · $95/hr Sadith · 30% gross to Sadith</p>
+</div>
+
+<!-- TIER 2 -->
+<div id="t2" class="panel">
+  <div class="card">
+    <p class="section-label">Client complexity</p>
+    <div class="complexity-grid">
+      <div class="c-opt active" id="t2-c1" onclick="setC2(1)">
+        <p class="c-opt-name">Simple</p>
+        <p class="c-opt-sub">Clear product, some systems in place</p>
+      </div>
+      <div class="c-opt" id="t2-c2" onclick="setC2(2)">
+        <p class="c-opt-name">Moderate</p>
+        <p class="c-opt-sub">Multiple audiences, partial setup</p>
+      </div>
+      <div class="c-opt" id="t2-c3" onclick="setC2(3)">
+        <p class="c-opt-name">Complex</p>
+        <p class="c-opt-sub">Starting from scratch, many variables</p>
+      </div>
+    </div>
+    <hr class="rule">
+    <p class="section-label">Estimate hours</p>
+    <div class="input-row">
+      <label>Sammi strategy hours</label>
+      <input type="range" min="10" max="40" step="1" value="20" oninput="calcT2()" id="t2-sh">
+      <span class="val" id="t2-sh-v">20 hrs</span>
+    </div>
+    <div class="input-row">
+      <label>Sadith execution hours</label>
+      <input type="range" min="5" max="30" step="1" value="15" oninput="calcT2()" id="t2-eh">
+      <span class="val" id="t2-eh-v">15 hrs</span>
+    </div>
+    <hr class="rule">
+    <p class="section-label">Proposed fee</p>
+    <div class="input-row">
+      <label>Quote to client</label>
+      <input type="range" min="8000" max="12000" step="500" value="9000" oninput="calcT2()" id="t2-fee">
+      <span class="val" id="t2-fee-v">$9,000</span>
+    </div>
+    <div class="range-hint"><span>Floor $8,000</span><span>Ceiling $12,000</span></div>
+  </div>
+  <div class="results-grid" id="t2-results"></div>
+  <div id="t2-verdict" class="verdict"></div>
+  <p class="tier-note">Internal rates: $165/hr Sammi · $95/hr Sadith · 30% gross to Sadith</p>
+</div>
+
+<!-- TIER 3 -->
+<div id="t3" class="panel">
+  <div class="card">
+    <p class="section-label">Monthly deliverables</p>
+    <div class="input-row">
+      <label>Social posts / mo</label>
+      <input type="range" min="0" max="20" step="1" value="12" oninput="calcT3()" id="t3-sp">
+      <span class="val" id="t3-sp-v">12 posts</span>
+    </div>
+    <div class="input-row">
+      <label>Email campaigns / mo</label>
+      <input type="range" min="0" max="6" step="1" value="2" oninput="calcT3()" id="t3-ec">
+      <span class="val" id="t3-ec-v">2</span>
+    </div>
+    <div class="input-row">
+      <label>Workflows / mo</label>
+      <input type="range" min="0" max="4" step="1" value="1" oninput="calcT3()" id="t3-wf">
+      <span class="val" id="t3-wf-v">1</span>
+    </div>
+    <div class="input-row">
+      <label>Strategy & reporting hrs</label>
+      <input type="range" min="2" max="12" step="1" value="5" oninput="calcT3()" id="t3-sr">
+      <span class="val" id="t3-sr-v">5 hrs</span>
+    </div>
+    <hr class="rule">
+    <p class="section-label">Proposed monthly fee</p>
+    <div class="input-row">
+      <label>Quote to client</label>
+      <input type="range" min="3500" max="5000" step="250" value="3500" oninput="calcT3()" id="t3-fee">
+      <span class="val" id="t3-fee-v">$3,500</span>
+    </div>
+    <div class="range-hint"><span>Floor $3,500</span><span>Ceiling $5,000</span></div>
+  </div>
+  <div class="results-grid" id="t3-results"></div>
+  <div id="t3-verdict" class="verdict"></div>
+  <p class="tier-note">Social estimated at 0.75 hrs/post · Email at 2 hrs/campaign · Workflow at 1.5 hrs each</p>
+</div>
+
+<!-- TIER 4 -->
+<div id="t4" class="panel">
+  <div class="card">
+    <p class="section-label">Estimate hours</p>
+    <div class="input-row">
+      <label>Sammi strategy hours</label>
+      <input type="range" min="0" max="40" step="1" value="10" oninput="calcT4()" id="t4-sh">
+      <span class="val" id="t4-sh-v">10 hrs</span>
+    </div>
+    <div class="input-row">
+      <label>Sadith execution hours</label>
+      <input type="range" min="0" max="40" step="1" value="10" oninput="calcT4()" id="t4-eh">
+      <span class="val" id="t4-eh-v">10 hrs</span>
+    </div>
+    <div class="input-row">
+      <label>Engagement length (months)</label>
+      <input type="range" min="1" max="12" step="1" value="1" oninput="calcT4()" id="t4-mo">
+      <span class="val" id="t4-mo-v">1 month</span>
+    </div>
+    <hr class="rule">
+    <p class="section-label">Proposed fee</p>
+    <div class="input-row">
+      <label>Quote to client</label>
+      <input type="range" min="1500" max="15000" step="500" value="3000" oninput="calcT4()" id="t4-fee">
+      <span class="val" id="t4-fee-v">$3,000</span>
+    </div>
+    <div class="range-hint"><span>Min $1,500</span><span>No ceiling</span></div>
+  </div>
+  <div class="results-grid" id="t4-results"></div>
+  <div id="t4-verdict" class="verdict"></div>
+  <p class="tier-note">Internal rates: $165/hr Sammi · $95/hr Sadith · 30% gross to Sadith · multiplied across months</p>
+</div>
+
+<script>
+  const SAMMI = 165, SADITH = 95, CUT = 0.30;
+
+  function fmt(n) { return '$' + Math.round(n).toLocaleString(); }
+
+  function render(id, fee, sammiHrs, sadithHrs, isMonthly) {
+    const sadithPay = fee * CUT;
+    const sammiNet = fee - sadithPay;
+    const cost = (sammiHrs * SAMMI) + (sadithHrs * SADITH);
+    const margin = fee - cost;
+    const pct = fee > 0 ? Math.round((margin / fee) * 100) : 0;
+    const effRate = sammiHrs > 0 ? Math.round(sammiNet / sammiHrs) : 0;
+
+    document.getElementById(id + '-results').innerHTML = `
+      <div class="metric">
+        <p class="metric-label">Gross fee</p>
+        <p class="metric-value">${fmt(fee)}</p>
+        <p class="metric-sub">${isMonthly ? 'per month' : 'one-time project'}</p>
+      </div>
+      <div class="metric">
+        <p class="metric-label">Sammi nets</p>
+        <p class="metric-value">${fmt(sammiNet)}</p>
+        <p class="metric-sub">~${fmt(effRate)}/hr effective rate</p>
+      </div>
+      <div class="metric">
+        <p class="metric-label">Sadith gets</p>
+        <p class="metric-value">${fmt(sadithPay)}</p>
+        <p class="metric-sub">30% of gross</p>
+      </div>
+      <div class="metric">
+        <p class="metric-label">Margin</p>
+        <p class="metric-value">${pct}%</p>
+        <p class="metric-sub">${fmt(margin)} after cost of work</p>
+      </div>
+    `;
+
+    const v = document.getElementById(id + '-verdict');
+    if (pct >= 40) {
+      v.className = 'verdict strong';
+      v.textContent = '✓ Strong margin — send this proposal with confidence.';
+    } else if (pct >= 20) {
+      v.className = 'verdict thin';
+      v.textContent = '⚠ Thin but workable — consider raising the fee slightly or trimming scope before sending.';
+    } else if (pct >= 0) {
+      v.className = 'verdict tight';
+      v.textContent = '⚠ Very tight — you are close to breaking even. Raise the quote or reduce hours before proceeding.';
+    } else {
+      v.className = 'verdict bad';
+      v.textContent = '✗ Underpriced — at these hours and this fee you are losing money. Do not send until this is adjusted.';
+    }
+  }
+
+  function calcT1() {
+    const sh = +document.getElementById('t1-sh').value;
+    const eh = +document.getElementById('t1-eh').value;
+    const fee = +document.getElementById('t1-fee').value;
+    document.getElementById('t1-sh-v').textContent = sh + ' hrs';
+    document.getElementById('t1-eh-v').textContent = eh + ' hrs';
+    document.getElementById('t1-fee-v').textContent = '$' + fee.toLocaleString();
+    render('t1', fee, sh, eh, false);
+  }
+
+  function calcT2() {
+    const sh = +document.getElementById('t2-sh').value;
+    const eh = +document.getElementById('t2-eh').value;
+    const fee = +document.getElementById('t2-fee').value;
+    document.getElementById('t2-sh-v').textContent = sh + ' hrs';
+    document.getElementById('t2-eh-v').textContent = eh + ' hrs';
+    document.getElementById('t2-fee-v').textContent = '$' + fee.toLocaleString();
+    render('t2', fee, sh, eh, false);
+  }
+
+  let c2 = 1;
+  function setC2(v) {
+    c2 = v;
+    [1,2,3].forEach(i => document.getElementById('t2-c' + i).classList.remove('active'));
+    document.getElementById('t2-c' + v).classList.add('active');
+    calcT2();
+  }
+
+  function calcT3() {
+    const sp = +document.getElementById('t3-sp').value;
+    const ec = +document.getElementById('t3-ec').value;
+    const wf = +document.getElementById('t3-wf').value;
+    const sr = +document.getElementById('t3-sr').value;
+    const fee = +document.getElementById('t3-fee').value;
+    document.getElementById('t3-sp-v').textContent = sp + ' posts';
+    document.getElementById('t3-ec-v').textContent = ec;
+    document.getElementById('t3-wf-v').textContent = wf;
+    document.getElementById('t3-sr-v').textContent = sr + ' hrs';
+    document.getElementById('t3-fee-v').textContent = '$' + fee.toLocaleString();
+    const sadithHrs = (sp * 0.75) + (ec * 2) + (wf * 1.5);
+    const sammiHrs = sr + (sp * 0.1);
+    render('t3', fee, sammiHrs, sadithHrs, true);
+  }
+
+  function calcT4() {
+    const sh = +document.getElementById('t4-sh').value;
+    const eh = +document.getElementById('t4-eh').value;
+    const mo = +document.getElementById('t4-mo').value;
+    const fee = +document.getElementById('t4-fee').value;
+    document.getElementById('t4-sh-v').textContent = sh + ' hrs';
+    document.getElementById('t4-eh-v').textContent = eh + ' hrs';
+    document.getElementById('t4-mo-v').textContent = mo === 1 ? '1 month' : mo + ' months';
+    document.getElementById('t4-fee-v').textContent = '$' + fee.toLocaleString();
+    render('t4', fee * mo, sh * mo, eh * mo, mo > 1);
+  }
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  calcT1(); calcT2(); calcT3(); calcT4();
+</script>
+</body>
+</html>
